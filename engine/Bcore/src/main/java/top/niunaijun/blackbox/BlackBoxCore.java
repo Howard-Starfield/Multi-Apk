@@ -58,6 +58,7 @@ import top.niunaijun.blackbox.fake.hook.HookManager;
 import top.niunaijun.blackbox.proxy.ProxyManifest;
 import top.niunaijun.blackbox.utils.FileUtils;
 import top.niunaijun.blackbox.utils.ShellUtils;
+import top.niunaijun.blackbox.utils.DiagLog;
 import top.niunaijun.blackbox.utils.Slog;
 import top.niunaijun.blackbox.utils.SimpleCrashFix;
 import top.niunaijun.blackbox.utils.compat.BuildCompat;
@@ -830,6 +831,12 @@ public class BlackBoxCore extends ClientConfiguration {
 
     public void doAttachBaseContext(Context context,
                                    ClientConfiguration clientConfiguration) {
+        // Local change: the host's real files dir, read before any hook can redirect it (see DiagLog).
+        File diagFilesDir = null;
+        try {
+            diagFilesDir = context.getFilesDir();
+        } catch (Throwable ignored) {
+        }
         try {
             
             setEssentialProperties(context, clientConfiguration);
@@ -864,6 +871,7 @@ public class BlackBoxCore extends ClientConfiguration {
         } else {
             mProcessType = ProcessType.BAppClient;
         }
+        DiagLog.init(diagFilesDir, processName, mProcessType.name());
         if (BlackBoxCore.get().isBlackProcess()) {
             BEnvironment.load();
             if (processName.endsWith("p0")) {
@@ -995,6 +1003,9 @@ public class BlackBoxCore extends ClientConfiguration {
                 getBPackageManager().resetTransactionThrottler();
             }
             
+            // Local change: after the engine's own handlers, so crashes are recorded first (see DiagLog).
+            DiagLog.installCrashHandler();
+            DiagLog.startMainThreadWatchdog();
             long totalTime = System.currentTimeMillis() - startTime;
             Slog.d(TAG, "BlackBox initialization completed in " + totalTime + "ms");
             
@@ -1103,6 +1114,7 @@ public class BlackBoxCore extends ClientConfiguration {
     }
 
     public boolean launchApk(String packageName, int userId) {
+        DiagLog.event("Launch", "open " + packageName + " user " + userId);
         onBeforeMainLaunchApk(packageName, userId);
         
         

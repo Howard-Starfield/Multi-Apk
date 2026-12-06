@@ -221,6 +221,14 @@ import top.niunaijun.blackbox.utils.compat.PackageParserCompat;
             mPackages.put(bPackageSettings.pkg.packageName, bPackageSettings);
             Slog.d(TAG, "loaded Package: " + packageName);
         } catch (Throwable e) {
+            // Local change: a clone of a phone-installed app must not lose its data because that app is
+            // being updated (it is briefly missing or half-written) or was removed for a while. Keep the
+            // clone's files and skip it; the next scan (PACKAGE_ADDED, or the next start) loads it again.
+            if (isSystemInstalledClone(packageConf)) {
+                Slog.w(TAG, "Clone of " + packageName + " not loaded now, its data is kept: " + e);
+                removePackage(packageName);
+                return;
+            }
             e.printStackTrace();
             
             FileUtils.deleteDir(app);
@@ -233,8 +241,23 @@ import top.niunaijun.blackbox.utils.compat.PackageParserCompat;
         }
     }
 
+    /** Whether the saved settings say this clone runs the phone's installed copy of the app. */
+    private static boolean isSystemInstalledClone(File packageConf) {
+        Parcel in = Parcel.obtain();
+        try {
+            byte[] bytes = FileUtils.toByteArray(packageConf);
+            in.unmarshall(bytes, 0, bytes.length);
+            in.setDataPosition(0);
+            return new BPackageSettings(in).installOption.isFlag(InstallOption.FLAG_SYSTEM);
+        } catch (Throwable t) {
+            return false;
+        } finally {
+            in.recycle();
+        }
+    }
+
     private BPackageSettings reInstallBySystem(PackageInfo systemPackageInfo, InstallOption option) throws Exception {
-        Slog.d(TAG, "reInstallBySystem: " + systemPackageInfo.packageName);
+        Slog.w(TAG, "Phone app changed, reloading clone: " + systemPackageInfo.packageName);
         PackageParser.Package aPackage = parserApk(systemPackageInfo.applicationInfo.sourceDir);
         if (aPackage == null) {
             throw new RuntimeException("parser apk error.");

@@ -75,6 +75,17 @@
                 android:resource="@xml/update_paths" />
         </provider>
 
+        <!-- Shares the troubleshooting log zip the user exports from the menu. Not exported. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.logs"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/log_paths" />
+        </provider>
+
         <service
             android:name=".keepalive.KeepAliveService"
             android:exported="false" />

@@ -310,4 +310,6 @@
     <string name="tools_export_cancelled">已取消导出</string>
     <string name="tools_export_failed">导出失败。</string>
     <string name="tools_export_no_share">没有可用于分享此文件的应用。</string>
+    <string name="home_export_logs">导出日志（排查问题）</string>
+    <string name="export_logs_failed">无法导出日志：%1$s</string>
 </resources>

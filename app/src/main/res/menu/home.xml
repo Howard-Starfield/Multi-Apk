@@ -16,6 +16,10 @@
         android:title="@string/home_check_updates"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_export_logs"
+        android:title="@string/home_export_logs"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_exit"
         android:title="@string/home_exit"
         app:showAsAction="never" />

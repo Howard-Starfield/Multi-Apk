@@ -19,6 +19,7 @@ public class ContentProviderStub extends ClassInvocationStub implements BContent
     public static final String TAG = "ContentProviderStub";
     private IInterface mBase;
     private String mAppPkg;
+    private static volatile boolean sLoggedUid;
 
     public IInterface wrapper(final IInterface contentProviderProxy, final String appPkg) {
         mBase = contentProviderProxy;
@@ -76,6 +77,17 @@ public class ContentProviderStub extends ClassInvocationStub implements BContent
         }
         
         
+        // Local change: a provider of a clone app runs in a clone process, where the calling uid it sees is
+        // the virtual one; the AttributionSource must carry the same uid (see replaceAttributionUid).
+        if (mAppPkg != null && !mAppPkg.equals(BlackBoxCore.getHostPkg())) {
+            int uid = BActivityThread.getCallingBUid();
+            if (!sLoggedUid) {
+                sLoggedUid = true;
+                top.niunaijun.blackbox.utils.DiagLog.event(TAG, "provider calls to clone " + mAppPkg + " use uid " + uid);
+            }
+            AttributionSourceUtils.replaceAttributionUid(args, uid);
+        }
+
         methodName = method.getName();
         if (methodName.equals("query") || methodName.equals("insert") || 
             methodName.equals("update") || methodName.equals("delete") || 

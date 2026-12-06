@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.os.Bundle
+import android.os.SystemClock
 import dev.clonelab.app.macro.RecorderHook
 import dev.clonelab.app.switcher.CloneLabForeground
 import dev.clonelab.app.update.UpdateFiles
@@ -11,6 +12,7 @@ import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackbox.app.BActivityThread
 import top.niunaijun.blackbox.app.configuration.AppLifecycleCallback
 import top.niunaijun.blackbox.app.configuration.ClientConfiguration
+import top.niunaijun.blackbox.utils.DiagLog
 import java.io.File
 
 /**
@@ -41,6 +43,7 @@ class CloneLabApp : Application() {
         super.onCreate()
         BlackBoxCore.get().doCreate()
         installRecorderHook()
+        installCloneDiagnostics()
         cleanStaleRecordings()
         cleanUpdates()
         // Main process only: clone activities live in other processes and must not count as CloneLab on screen.
@@ -101,6 +104,34 @@ class CloneLabApp : Application() {
         })
         core.addAppLifecycleCallback(object : AppLifecycleCallback() {
             override fun onActivityResumed(activity: Activity) = install(activity)
+        })
+    }
+
+    /**
+     * In clone processes only: records the clone's start-up time and its screens coming and going in the
+     * troubleshooting log, so a black or frozen screen can be matched to what the clone was doing.
+     */
+    private fun installCloneDiagnostics() {
+        val core = BlackBoxCore.get()
+        if (!core.isBlackProcess) return
+        var appCreateStart = 0L
+        @Suppress("DEPRECATION")
+        fun displayOf(activity: Activity) = runCatching { activity.windowManager.defaultDisplay.displayId }.getOrNull()
+        fun name(activity: Activity) = activity.javaClass.name + "@" + Integer.toHexString(System.identityHashCode(activity))
+        core.addAppLifecycleCallback(object : AppLifecycleCallback() {
+            override fun afterApplicationOnCreate(packageName: String, processName: String, application: Application, userId: Int) {
+                DiagLog.event("Clone", "$packageName user $userId Application.onCreate took ${SystemClock.uptimeMillis() - appCreateStart} ms")
+                // Debug builds only: lets chrome://inspect open a clone's web pages for troubleshooting.
+                if (BuildConfig.DEBUG) runCatching { android.webkit.WebView.setWebContentsDebuggingEnabled(true) }
+            }
+            override fun beforeApplicationOnCreate(packageName: String, processName: String, application: Application, userId: Int) {
+                appCreateStart = SystemClock.uptimeMillis()
+            }
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) =
+                DiagLog.event("Screen", "created ${name(activity)} display ${displayOf(activity)}")
+            override fun onActivityResumed(activity: Activity) = DiagLog.event("Screen", "resumed ${name(activity)}")
+            override fun onActivityPaused(activity: Activity) = DiagLog.event("Screen", "paused ${name(activity)}")
+            override fun onActivityDestroyed(activity: Activity) = DiagLog.event("Screen", "destroyed ${name(activity)}")
         })
     }
 

@@ -316,4 +316,6 @@
     <string name="tools_export_cancelled">Export cancelled</string>
     <string name="tools_export_failed">The export failed.</string>
     <string name="tools_export_no_share">No app can share this file.</string>
+    <string name="home_export_logs">Export logs for troubleshooting</string>
+    <string name="export_logs_failed">Could not export logs: %1$s</string>
 </resources>

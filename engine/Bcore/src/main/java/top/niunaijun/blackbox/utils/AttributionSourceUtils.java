@@ -38,6 +38,41 @@ public class AttributionSourceUtils {
     }
 
     
+    /**
+     * Local change: replaces every AttributionSource in [args] with a copy whose uid is [uid]. Used for calls
+     * to a provider hosted in another clone process: there Binder.getCallingUid() is hooked to return the
+     * clone's virtual uid, and Android 12+ rejects an AttributionSource whose uid differs from it
+     * ("Calling uid: X doesn't match source uid: Y"), so the call failed and the app got an empty result.
+     * A copy, because apps and the framework reuse the same AttributionSource object for system calls.
+     */
+    public static void replaceAttributionUid(Object[] args, int uid) {
+        if (args == null || android.os.Build.VERSION.SDK_INT < 31) return;
+        for (int i = 0; i < args.length; i++) {
+            Object arg = args[i];
+            if (arg == null || !"android.content.AttributionSource".equals(arg.getClass().getName())) continue;
+            android.os.Parcel parcel = android.os.Parcel.obtain();
+            try {
+                java.lang.reflect.Field stateField = arg.getClass().getDeclaredField("mAttributionSourceState");
+                stateField.setAccessible(true);
+                Object state = stateField.get(arg);
+                ((android.os.Parcelable) state).writeToParcel(parcel, 0);
+                parcel.setDataPosition(0);
+                Class<?> stateClass = state.getClass();
+                android.os.Parcelable.Creator<?> creator =
+                        (android.os.Parcelable.Creator<?>) stateClass.getField("CREATOR").get(null);
+                Object copy = creator.createFromParcel(parcel);
+                stateClass.getField("uid").setInt(copy, uid);
+                java.lang.reflect.Constructor<?> ctor = arg.getClass().getDeclaredConstructor(stateClass);
+                ctor.setAccessible(true);
+                args[i] = ctor.newInstance(copy);
+            } catch (Throwable t) {
+                Slog.w(TAG, "Could not set AttributionSource uid to " + uid + ": " + t);
+            } finally {
+                parcel.recycle();
+            }
+        }
+    }
+
     public static void fixAttributionSourceUid(Object attributionSource) {
         try {
             if (attributionSource == null) return;

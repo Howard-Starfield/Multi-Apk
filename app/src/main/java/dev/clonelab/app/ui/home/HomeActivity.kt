@@ -1,6 +1,7 @@
 package dev.clonelab.app.ui.home
 
 import android.content.Intent
+import android.widget.Toast
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -22,6 +23,7 @@ import dev.clonelab.app.keepalive.SetupStatusReader
 import dev.clonelab.app.switcher.SwitcherPrefs
 import dev.clonelab.app.BuildConfig
 import dev.clonelab.app.R
+import dev.clonelab.app.diag.LogExport
 import dev.clonelab.app.ServiceLocator
 import dev.clonelab.app.databinding.ActivityHomeBinding
 import dev.clonelab.app.keepalive.ExitCloneLab
@@ -209,9 +211,22 @@ class HomeActivity : AppCompatActivity() {
             }
             R.id.action_check_updates -> updateViewModel.checkManually()
             R.id.action_exit -> confirmExit()
+            R.id.action_export_logs -> exportLogs()
             else -> return super.onOptionsItemSelected(item)
         }
         return true
+    }
+
+    /** Zips the troubleshooting logs off the main thread and opens the share sheet. */
+    private fun exportLogs() {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { LogExport.build(applicationContext) } }
+            result.onSuccess { zip ->
+                startActivity(Intent.createChooser(LogExport.shareIntent(this@HomeActivity, zip), getString(R.string.home_export_logs)))
+            }.onFailure {
+                Toast.makeText(this@HomeActivity, getString(R.string.export_logs_failed, it.message ?: it.toString()), Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun confirmExit() {

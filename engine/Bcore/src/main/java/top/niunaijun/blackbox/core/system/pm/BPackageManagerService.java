@@ -81,6 +81,14 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
             String action = intent.getAction();
             if (!TextUtils.isEmpty(action)) {
                 if ("android.intent.action.PACKAGE_ADDED".equals(action) || "android.intent.action.PACKAGE_REMOVED".equals(action)) {
+                    // Local change: an update sends REMOVED (replacing) and then ADDED; scan once, on ADDED,
+                    // when the new APK is in place.
+                    if ("android.intent.action.PACKAGE_REMOVED".equals(action)
+                            && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
+                        return;
+                    }
+                    top.niunaijun.blackbox.utils.DiagLog.event(TAG, action + " " + intent.getDataString()
+                            + " replacing=" + intent.getBooleanExtra(Intent.EXTRA_REPLACING, false));
                     mSettings.scanPackage();
                 }
             }
