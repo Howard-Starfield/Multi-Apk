@@ -121,9 +121,8 @@ class CloneLabApp : Application() {
         core.addAppLifecycleCallback(object : AppLifecycleCallback() {
             override fun afterApplicationOnCreate(packageName: String, processName: String, application: Application, userId: Int) {
                 DiagLog.event("Clone", "$packageName user $userId Application.onCreate took ${SystemClock.uptimeMillis() - appCreateStart} ms")
-                // Troubleshooting only, off unless a developer creates files/webview-debug (adb run-as): lets
-                // chrome://inspect open a clone's web pages. Releases are debug-signed, so BuildConfig.DEBUG
-                // cannot gate it.
+                // Troubleshooting only, off unless a developer creates files/webview-debug (adb run-as, so only
+                // in a build made debuggable locally): lets chrome://inspect open a clone's web pages.
                 val flag = hostFilesDir?.let { File(it, "webview-debug") }
                 if (flag?.exists() == true) runCatching { android.webkit.WebView.setWebContentsDebuggingEnabled(true) }
             }
