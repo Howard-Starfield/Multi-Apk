@@ -147,7 +147,12 @@ public class BActivityManagerService extends IBActivityManagerService.Stub imple
 
     private static boolean callerIsHost(String what) {
         int pid = android.os.Binder.getCallingPid();
-        if (pid > 0 && pid == sHostPid) return true;
+        // A clone process is never the host, even if it reused the pid the host had before it died.
+        if (pid <= 0 || BProcessManagerService.get().findProcessByPid(pid) != null) {
+            Slog.w(TAG, what + " refused from pid " + pid);
+            return false;
+        }
+        if (pid == sHostPid) return true;
         int host = 0;
         android.app.ActivityManager am = (android.app.ActivityManager) BlackBoxCore.getContext()
                 .getSystemService(android.content.Context.ACTIVITY_SERVICE);
@@ -158,7 +163,7 @@ public class BActivityManagerService extends IBActivityManagerService.Stub imple
             }
         }
         sHostPid = host;
-        if (pid > 0 && pid == host) return true;
+        if (pid == host) return true;
         Slog.w(TAG, what + " refused from pid " + pid);
         return false;
     }
