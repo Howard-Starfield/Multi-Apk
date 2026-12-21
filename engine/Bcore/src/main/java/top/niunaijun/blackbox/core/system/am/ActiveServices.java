@@ -43,6 +43,11 @@ public class ActiveServices {
             return;
 
         ServiceInfo serviceInfo = resolveInfo.serviceInfo;
+        // Local change: services an app only starts to pre-warm something are skipped (see SkippedServices).
+        if (SkippedServices.contains(serviceInfo.name)) {
+            top.niunaijun.blackbox.utils.DiagLog.event("Service", "skipped pre-warm service " + serviceInfo.name);
+            return;
+        }
         ProcessRecord processRecord = BProcessManagerService.get().startProcessLocked(serviceInfo.packageName, serviceInfo.processName, userId, -1, Binder.getCallingPid());
         if (processRecord == null) {
             throw new RuntimeException("Unable to create " + serviceInfo.name);

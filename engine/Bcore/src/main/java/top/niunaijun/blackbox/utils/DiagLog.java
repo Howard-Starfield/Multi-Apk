@@ -39,6 +39,11 @@ public final class DiagLog {
     private static final Object sWriteLock = new Object();
     private static OutputStream sOut;
     private static boolean sCrashHandlerInstalled;
+    /** The stall watchdog runs during start-up and while a screen of this process is showing (battery). */
+    private static final long STARTUP_WATCH_MS = 30_000;
+    private static final Object sWake = new Object();
+    private static int sScreens;
+    private static long sWatchUntil;
 
     private DiagLog() {
     }
@@ -61,7 +66,32 @@ public final class DiagLog {
         }
     }
 
+    /** A screen of this process came to the front; the stall watchdog runs while any is shown. */
+    public static void screenShown() {
+        synchronized (sWake) {
+            sScreens++;
+            sWake.notifyAll();
+        }
+    }
+
+    public static void screenHidden() {
+        synchronized (sWake) {
+            if (sScreens > 0) sScreens--;
+        }
+    }
+
+    /** Blocks the watchdog, without waking up, while nothing in this process is worth watching. */
+    private static void awaitWatching() throws InterruptedException {
+        synchronized (sWake) {
+            while (sScreens == 0 && SystemClock.uptimeMillis() >= sWatchUntil) {
+                sWake.wait();
+            }
+        }
+    }
+
     public static void event(String tag, String msg) {
+        // Also to logcat: release builds are not debuggable, so the files can't be read over adb.
+        Log.i(TAG, tag + ": " + msg);
         log('I', tag, msg, null);
     }
 
@@ -158,11 +188,17 @@ public final class DiagLog {
      */
     public static synchronized void startMainThreadWatchdog() {
         if (sFile == null) return;
+        sWatchUntil = SystemClock.uptimeMillis() + STARTUP_WATCH_MS;
         final Handler main = new Handler(Looper.getMainLooper());
         final Thread mainThread = Looper.getMainLooper().getThread();
         Thread watchdog = new Thread(() -> {
             final long[] handledAt = {SystemClock.uptimeMillis()};
             while (true) {
+                try {
+                    awaitWatching();
+                } catch (InterruptedException e) {
+                    return;
+                }
                 final long sentAt = SystemClock.uptimeMillis();
                 main.post(() -> handledAt[0] = SystemClock.uptimeMillis());
                 try {

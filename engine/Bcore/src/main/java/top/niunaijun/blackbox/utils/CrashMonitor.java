@@ -172,12 +172,9 @@ public class CrashMonitor {
         
         try {
             sIsMonitoring = true;
-            
-            
-            startPeriodicHealthChecks();
-            
-            
-            startCrashPatternAnalysis();
+            // Local change: the 30 s health check and 60 s pattern analysis only wrote debug logs (and forced
+            // a GC) on the main thread of every process, waking each one up. Off for battery; crash handling
+            // above is unchanged. DiagLog records crashes and stalls.
             
             Slog.d(TAG, "Crash monitoring started");
             

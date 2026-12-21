@@ -48,6 +48,7 @@ class CloneLabApp : Application() {
         cleanUpdates()
         // Main process only: clone activities live in other processes and must not count as CloneLab on screen.
         if (BlackBoxCore.get().isMainProcess) CloneLabForeground.install(this)
+        if (BlackBoxCore.get().isMainProcess) watchOwnScreens()
     }
 
     /**
@@ -107,6 +108,19 @@ class CloneLabApp : Application() {
         })
     }
 
+    /** Main process: the stall watchdog runs while one of CloneLab's own screens is showing. */
+    private fun watchOwnScreens() {
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+            override fun onActivityStarted(activity: Activity) = Unit
+            override fun onActivityResumed(activity: Activity) = DiagLog.screenShown()
+            override fun onActivityPaused(activity: Activity) = DiagLog.screenHidden()
+            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+            override fun onActivityDestroyed(activity: Activity) = Unit
+        })
+    }
+
     /**
      * In clone processes only: records the clone's start-up time and its screens coming and going in the
      * troubleshooting log, so a black or frozen screen can be matched to what the clone was doing.
@@ -131,8 +145,14 @@ class CloneLabApp : Application() {
             }
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) =
                 DiagLog.event("Screen", "created ${name(activity)} display ${displayOf(activity)}")
-            override fun onActivityResumed(activity: Activity) = DiagLog.event("Screen", "resumed ${name(activity)}")
-            override fun onActivityPaused(activity: Activity) = DiagLog.event("Screen", "paused ${name(activity)}")
+            override fun onActivityResumed(activity: Activity) {
+                DiagLog.screenShown()
+                DiagLog.event("Screen", "resumed ${name(activity)}")
+            }
+            override fun onActivityPaused(activity: Activity) {
+                DiagLog.screenHidden()
+                DiagLog.event("Screen", "paused ${name(activity)}")
+            }
             override fun onActivityDestroyed(activity: Activity) = DiagLog.event("Screen", "destroyed ${name(activity)}")
         })
     }
