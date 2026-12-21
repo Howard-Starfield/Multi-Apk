@@ -10,6 +10,7 @@ import java.util.List;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ActivityInfo;
 import top.niunaijun.blackbox.entity.am.ReceiverData;
+import android.os.Bundle;
 
 interface IBActivityThread {
     IBinder getActivityThread();
@@ -24,4 +25,7 @@ interface IBActivityThread {
     void handleNewIntent(IBinder token, in Intent intent);
 
     void scheduleReceiver(in ReceiverData data);
+
+    // Multi-view (local change): an input event ("event" key) for this process's windows on displayId.
+    oneway void dispatchInput(int displayId, in Bundle event);
 }

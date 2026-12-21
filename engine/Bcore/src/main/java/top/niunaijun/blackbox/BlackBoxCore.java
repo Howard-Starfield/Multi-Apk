@@ -1141,6 +1141,32 @@ public class BlackBoxCore extends ClientConfiguration {
         startActivity(launchIntentForPackage, userId);
         return true;
     }
+    /**
+     * Multi-view (local change): launches the clone onto [displayId], a private display the host owns.
+     * Skips the splash, which lives on the main display. Returns false if the app has no launcher entry.
+     */
+    public boolean launchApkOnDisplay(String packageName, int userId, int displayId) {
+        DiagLog.event("Launch", "open " + packageName + " user " + userId + " on display " + displayId);
+        Intent launchIntentForPackage = getBPackageManager().getLaunchIntentForPackage(packageName, userId);
+        if (launchIntentForPackage == null) {
+            return false;
+        }
+        onBeforeMainLaunchApk(packageName, userId);
+        getBActivityManager().setLaunchDisplay(packageName, userId, displayId);
+        getBActivityManager().startActivity(launchIntentForPackage, userId);
+        return true;
+    }
+
+    /** Multi-view (local change): forwards a touch or key to the clone's windows on [displayId] (display pixels). */
+    public void dispatchInputToDisplay(String packageName, int userId, int displayId, android.view.InputEvent event) {
+        getBActivityManager().dispatchInput(packageName, userId, displayId, event);
+    }
+
+    /** Multi-view (local change): the clone's new tasks go back to the main display. */
+    public void clearLaunchDisplay(String packageName, int userId) {
+        getBActivityManager().setLaunchDisplay(packageName, userId, -1);
+    }
+
     public boolean isInstalled(String packageName, int userId) {
         return getBPackageManager().isInstalled(packageName, userId);
     }

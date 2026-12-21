@@ -137,7 +137,22 @@ public class ActivityStack {
                 break;
         }
 
-        
+        // Multi-view (local change): a clone shown in a host display must open there. A task of it left on
+        // another display (the main screen, an old tile) is removed so the clone restarts in its tile.
+        int launchDisplay = LaunchDisplays.get(userId, activityInfo.packageName);
+        if (launchDisplay >= 0 && taskRecord != null && sourceRecord == null
+                && LaunchDisplays.displayOf(mAms, taskRecord.id) != launchDisplay) {
+            Slog.d(TAG, "Task " + taskRecord.id + " is not on display " + launchDisplay + ", restarting there");
+            LaunchDisplays.removeTask(mAms, taskRecord.id);
+            for (ActivityRecord activity : taskRecord.activities) {
+                activity.finished = true;
+            }
+            synchronized (mTasks) {
+                mTasks.remove(taskRecord.id);
+            }
+            taskRecord = null;
+        }
+
         if (taskRecord == null || taskRecord.needNewTask()) {
             return startActivityInNewTaskLocked(userId, intent, activityInfo, resultTo, launchModeFlags);
         }
@@ -286,7 +301,9 @@ public class ActivityStack {
         shadow.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         shadow.addFlags(launchMode);
 
-        BlackBoxCore.getContext().startActivity(shadow, top.niunaijun.blackbox.utils.SwitchAnimation.options());
+        int launchDisplay = LaunchDisplays.get(userId, activityInfo.packageName);
+        BlackBoxCore.getContext().startActivity(shadow, LaunchDisplays.withDisplay(
+                top.niunaijun.blackbox.utils.SwitchAnimation.options(), launchDisplay));
         return 0;
     }
 

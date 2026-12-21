@@ -61,4 +61,9 @@ interface IBActivityManagerService {
     void getIntentSender(in IBinder target, String packageName, int uid, int userId);
     String getPackageForIntentSender(in IBinder target, int userId);
     int getUidForIntentSender(in IBinder target, int userId);
+
+    // Multi-view (local change): display new tasks of this clone open on; displayId < 0 clears.
+    void setLaunchDisplay(String packageName, int userId, int displayId);
+    // Multi-view (local change): hands an input event ("event" key) to the clone's windows on displayId.
+    oneway void dispatchInput(String packageName, int userId, int displayId, in Bundle event);
 }

@@ -316,6 +316,24 @@
     <string name="tools_export_cancelled">Export cancelled</string>
     <string name="tools_export_failed">The export failed.</string>
     <string name="tools_export_no_share">No app can share this file.</string>
+
+    <!-- Multi-view -->
+    <string name="multiview_title">Multi-view</string>
+    <string name="multiview_end">End</string>
+    <string name="multiview_expand">Full screen</string>
+    <string name="multiview_show_grid">Show all</string>
+    <string name="multiview_launch_failed">Could not open %1$s</string>
+    <string name="multiview_pick_title">Multi-view: pick 2 to 4 clones</string>
+    <string name="multiview_pick_start">Open</string>
+    <string name="multiview_pick_count">Pick 2 to 4 clones</string>
+    <string name="multiview_unsupported">Multi-view needs Android 10 or later</string>
+    <string name="multiview_none">Add at least 2 clones first</string>
+    <string name="multiview_shizuku_needed">On Android 12 and later, multi-view needs the Shizuku app running: Android only lets the system shell open the first screen of a clone in a tile. Install Shizuku, start it (wireless debugging, no PC needed), then try again.</string>
+    <string name="multiview_shizuku_denied">CloneLab is not allowed to use Shizuku. Allow it in the Shizuku app, then try again.</string>
+    <string name="multiview_shizuku_get">Get Shizuku</string>
+    <string name="multiview_shizuku_failed">Shizuku could not open the tile. Is Shizuku still running?</string>
+    <string name="multiview_open">Open</string>
+    <string name="multiview_low_memory">This phone has about %1$d GB of memory. Running more than 2 clones at once can make it slow or freeze while Android frees memory. Close other apps first, or pick 2. Open anyway?</string>
     <string name="home_export_logs">Export logs for troubleshooting</string>
     <string name="export_logs_failed">Could not export logs: %1$s</string>
 </resources>

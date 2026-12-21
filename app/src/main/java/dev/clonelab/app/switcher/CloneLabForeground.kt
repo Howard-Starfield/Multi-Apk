@@ -43,6 +43,7 @@ object CloneLabForeground {
     private val EXCLUDED = setOf(
         "dev.clonelab.app.shortcut.ShortcutTrampolineActivity",
         "dev.clonelab.app.ui.keepalive.KeepAliveGuideActivity",
+        "dev.clonelab.app.multiview.DisplayAnchorActivity", // lives on a tile's display, never on the main screen
     )
 
     private val counter = ForegroundCounter(SystemClock::elapsedRealtime)

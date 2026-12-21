@@ -1149,6 +1149,15 @@ public class BActivityThread extends IBActivityThread.Stub {
     }
 
     @Override
+    public void dispatchInput(int displayId, android.os.Bundle event) {
+        if (event == null) return;
+        event.setClassLoader(android.view.InputEvent.class.getClassLoader());
+        final android.view.InputEvent input = event.getParcelable("event");
+        if (input == null) return;
+        mH.post(() -> top.niunaijun.blackbox.utils.DisplayInput.dispatch(displayId, input));
+    }
+
+    @Override
     public void handleNewIntent(final IBinder token, final Intent intent) {
         mH.post(() -> {
             Intent newIntent;

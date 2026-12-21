@@ -39,6 +39,7 @@ class SwitcherOverlay(
     onSelectApp: (String) -> Unit,
     private val onBack: () -> Unit,
     private val onMacros: () -> Unit = {},
+    private val onMultiView: () -> Unit = {},
 ) {
     private val themed = ContextThemeWrapper(context, R.style.Theme_CloneLab)
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -72,6 +73,8 @@ class SwitcherOverlay(
     private var macrosDot: View? = null
     private var macrosButton: View? = null
     private var backRow: View? = null
+    private var multiViewButton: View? = null
+    private var multiViewActive = false
 
     /** Which list is showing ("apps" or a package name), to scroll to the top when it changes. */
     private var shownKey: String? = null
@@ -121,6 +124,13 @@ class SwitcherOverlay(
         reposition()
     }
 
+    /** Shows the "all clones" button while a multi-view runs. Main thread; cheap to call every pass. */
+    fun setMultiViewActive(active: Boolean) {
+        if (active == multiViewActive) return
+        multiViewActive = active
+        multiViewButton?.visibility = if (active) View.VISIBLE else View.GONE
+    }
+
     /** Red dot while a recording runs, green while a macro plays. */
     fun setMacroBusy(value: MacroBusy) {
         macroBusy = value
@@ -154,6 +164,7 @@ class SwitcherOverlay(
         macrosDot = null
         macrosButton = null
         backRow = null
+        multiViewButton = null
         shownKey = null
         pill = null
         list = null
@@ -193,6 +204,10 @@ class SwitcherOverlay(
         view.findViewById<View>(R.id.macros).setOnClickListener {
             setCollapsed(true)
             onMacros()
+        }
+        view.findViewById<View>(R.id.multiview).setOnClickListener {
+            setCollapsed(true)
+            onMultiView()
         }
         view.findViewById<View>(R.id.back).setOnClickListener {
             onBack()
@@ -248,6 +263,9 @@ class SwitcherOverlay(
         macrosDot = view.findViewById(R.id.macrosDot)
         macrosButton = view.findViewById(R.id.macros)
         backRow = view.findViewById(R.id.back)
+        multiViewButton = view.findViewById<View>(R.id.multiview).also {
+            it.visibility = if (multiViewActive) View.VISIBLE else View.GONE
+        }
         params = lp
         return true
     }

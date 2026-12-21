@@ -83,6 +83,17 @@ class BlackBoxCloneEngine : CloneEngine {
         else EngineResult.Error(CloneError.NotLaunchable(id.packageName))
     }
 
+    override fun launchOnDisplay(id: CloneId, displayId: Int): EngineResult = guarded {
+        if (core.launchApkOnDisplay(id.packageName, id.userId, displayId)) EngineResult.Ok
+        else EngineResult.Error(CloneError.NotLaunchable(id.packageName))
+    }
+
+    override fun clearLaunchDisplay(id: CloneId) = safe(Unit) { core.clearLaunchDisplay(id.packageName, id.userId) }
+
+    override fun dispatchInput(id: CloneId, displayId: Int, event: android.view.InputEvent) = safe(Unit) {
+        core.dispatchInputToDisplay(id.packageName, id.userId, displayId, event)
+    }
+
     override fun stop(id: CloneId) = safe(Unit) { core.stopPackage(id.packageName, id.userId) }
 
     override fun clearData(id: CloneId) = safe(Unit) { core.clearPackage(id.packageName, id.userId) }

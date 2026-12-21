@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shizuku (multi-view) needs API 23; values-v23 turns its provider on. -->
+    <bool name="shizuku_enabled">false</bool>
+</resources>

@@ -118,6 +118,20 @@ class CloneRepository(
         }
     }
 
+    /** Like [launch], but opens the clone on [displayId], a multi-view tile's private display. */
+    suspend fun launchOnDisplay(id: CloneId, displayId: Int): Result<Unit> = withContext(Dispatchers.IO) {
+        val record = store.get(id) ?: return@withContext Result.failure(CloneException(CloneError.UnknownClone))
+        ManualStops.remove(id)
+        engine.applyLocation(id, record.location)
+        engine.applyDeviceProfile(id, record.deviceProfile)
+        val result = engine.launchOnDisplay(id, displayId)
+        _clones.value = loadItems()
+        when (result) {
+            EngineResult.Ok -> Result.success(Unit)
+            is EngineResult.Error -> Result.failure(CloneException(result.error))
+        }
+    }
+
     suspend fun stop(id: CloneId) = withContext(Dispatchers.IO) {
         ManualStops.add(id)
         engine.stop(id)

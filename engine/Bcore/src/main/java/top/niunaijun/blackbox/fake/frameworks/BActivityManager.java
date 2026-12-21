@@ -357,6 +357,32 @@ public class BActivityManager extends BlackManager<IBActivityManagerService> {
      * The clone whose activity is currently resumed, as "userId:packageName", or null when
      * no clone is in the foreground.
      */
+    /** Multi-view (local change): new tasks of the clone open on [displayId]; -1 clears. */
+    public void setLaunchDisplay(String packageName, int userId, int displayId) {
+        try {
+            IBActivityManagerService service = getService();
+            if (service != null) {
+                service.setLaunchDisplay(packageName, userId, displayId);
+            }
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** Multi-view (local change): input for the clone's windows on [displayId]; never blocks. */
+    public void dispatchInput(String packageName, int userId, int displayId, android.view.InputEvent event) {
+        try {
+            IBActivityManagerService service = getService();
+            if (service != null) {
+                Bundle bundle = new Bundle();
+                bundle.putParcelable("event", event);
+                service.dispatchInput(packageName, userId, displayId, bundle);
+            }
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+    }
+
     public String getFocusedClone() {
         try {
             IBActivityManagerService service = getService();

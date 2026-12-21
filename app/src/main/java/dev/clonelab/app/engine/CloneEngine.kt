@@ -34,6 +34,15 @@ interface CloneEngine {
     /** The clone whose activity is resumed right now, or null when none is on screen (also briefly during transitions). */
     fun focusedClone(): CloneId?
     fun launch(id: CloneId): EngineResult
+
+    /** Opens the clone on [displayId], a private display of ours (multi-view); its new screens stay there. */
+    fun launchOnDisplay(id: CloneId, displayId: Int): EngineResult
+
+    /** The clone's new screens open on the main display again. */
+    fun clearLaunchDisplay(id: CloneId)
+
+    /** Hands a touch or key (display pixels) to the clone's windows on [displayId]. Never blocks. */
+    fun dispatchInput(id: CloneId, displayId: Int, event: android.view.InputEvent)
     fun stop(id: CloneId)
     fun clearData(id: CloneId)
     fun uninstall(id: CloneId)

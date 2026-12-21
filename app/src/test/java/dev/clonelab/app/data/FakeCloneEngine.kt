@@ -61,6 +61,18 @@ class FakeCloneEngine : CloneEngine {
         return EngineResult.Ok
     }
 
+    override fun launchOnDisplay(id: CloneId, displayId: Int): EngineResult {
+        calls += "launchOnDisplay:$displayId"
+        running += id
+        return EngineResult.Ok
+    }
+
+    override fun clearLaunchDisplay(id: CloneId) {
+        calls += "clearLaunchDisplay"
+    }
+
+    override fun dispatchInput(id: CloneId, displayId: Int, event: android.view.InputEvent) = Unit
+
     override fun stop(id: CloneId) {
         stopped += id
         running -= id

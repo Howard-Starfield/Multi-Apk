@@ -69,6 +69,9 @@ dependencies {
     implementation libs.lifecycle.viewmodel.ktx
     implementation libs.lifecycle.runtime.ktx
     implementation libs.coroutines.android
+    // Multi-view: on Android 12+ a shell-level start is needed to open a clone in a tile.
+    implementation libs.shizuku.api
+    implementation libs.shizuku.provider
 
     testImplementation libs.junit
     testImplementation libs.coroutines.test

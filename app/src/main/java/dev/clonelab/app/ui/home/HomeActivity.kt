@@ -209,6 +209,7 @@ class HomeActivity : AppCompatActivity() {
                 // The service refreshes its notifications on every start command (and cancels them when off).
                 KeepAliveController.sync(applicationContext)
             }
+            R.id.action_multiview -> dev.clonelab.app.multiview.MultiViewPicker.show(this)
             R.id.action_check_updates -> updateViewModel.checkManually()
             R.id.action_exit -> confirmExit()
             R.id.action_export_logs -> exportLogs()

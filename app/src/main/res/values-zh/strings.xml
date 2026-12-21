@@ -310,6 +310,24 @@
     <string name="tools_export_cancelled">已取消导出</string>
     <string name="tools_export_failed">导出失败。</string>
     <string name="tools_export_no_share">没有可用于分享此文件的应用。</string>
+
+    <!-- Multi-view -->
+    <string name="multiview_title">多开同屏</string>
+    <string name="multiview_end">结束</string>
+    <string name="multiview_expand">全屏</string>
+    <string name="multiview_show_grid">显示全部</string>
+    <string name="multiview_launch_failed">无法打开 %1$s</string>
+    <string name="multiview_pick_title">多开同屏：选择 2 到 4 个分身</string>
+    <string name="multiview_pick_start">打开</string>
+    <string name="multiview_pick_count">请选择 2 到 4 个分身</string>
+    <string name="multiview_unsupported">多开同屏需要 Android 10 或更高版本</string>
+    <string name="multiview_none">请先添加至少 2 个分身</string>
+    <string name="multiview_shizuku_needed">在 Android 12 及以上，多开同屏需要运行 Shizuku：系统只允许 shell 在分屏格子里打开分身的第一个界面。请安装并启动 Shizuku（无线调试，无需电脑），然后重试。</string>
+    <string name="multiview_shizuku_denied">CloneLab 没有使用 Shizuku 的授权。请在 Shizuku 应用中允许后重试。</string>
+    <string name="multiview_shizuku_get">获取 Shizuku</string>
+    <string name="multiview_shizuku_failed">Shizuku 无法打开该格子。Shizuku 是否仍在运行？</string>
+    <string name="multiview_open">打开</string>
+    <string name="multiview_low_memory">这部手机约有 %1$d GB 内存。同时运行超过 2 个分身可能导致卡顿，系统会在释放内存时停顿。建议先关闭其他应用，或只选 2 个。仍要打开吗？</string>
     <string name="home_export_logs">导出日志（排查问题）</string>
     <string name="export_logs_failed">无法导出日志：%1$s</string>
 </resources>

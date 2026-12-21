@@ -109,6 +109,7 @@ class KeepAliveService : Service() {
             onSelectApp = { packageName -> navigate(SwitcherNav.drill(navAnchor, packageName)) },
             onBack = { navigate(SwitcherNav.back(navAnchor)) },
             onMacros = { macroOverlays?.openPanel() },
+            onMultiView = { dev.clonelab.app.multiview.MultiViewActivity.showGrid(this) },
         )
         val runner = MacroRunner(
             scope = scope,
@@ -351,6 +352,7 @@ class KeepAliveService : Service() {
                     } ?: focusedKnown?.packageName.orEmpty()
                     macroOverlays?.onFocusChanged(focusedKnown, appLabel)
                     val window = overlay ?: return@withContext
+                    window.setMultiViewActive(dev.clonelab.app.multiview.MultiViewSession.isActive)
                     if (view == SwitcherView.Hidden) {
                         pushed = null
                         window.hide()

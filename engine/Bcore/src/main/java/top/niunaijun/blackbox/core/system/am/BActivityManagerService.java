@@ -134,6 +134,24 @@ public class BActivityManagerService extends IBActivityManagerService.Stub imple
     }
 
     @Override
+    public void setLaunchDisplay(String packageName, int userId, int displayId) {
+        LaunchDisplays.set(packageName, userId, displayId);
+    }
+
+    @Override
+    public void dispatchInput(String packageName, int userId, int displayId, Bundle event) {
+        for (ProcessRecord record : BProcessManagerService.get().getPackageProcessAsUser(packageName, userId)) {
+            try {
+                if (record.bActivityThread != null) {
+                    record.bActivityThread.dispatchInput(displayId, event);
+                }
+            } catch (Throwable t) {
+                Slog.w(TAG, "dispatchInput to " + record.processName + " failed: " + t);
+            }
+        }
+    }
+
+    @Override
     public String getFocusedClone() throws RemoteException {
         synchronized (mFocusLock) {
             if (mFocusProcess == null) {
