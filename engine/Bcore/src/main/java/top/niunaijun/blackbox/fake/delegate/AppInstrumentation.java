@@ -125,12 +125,16 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
     @Override
     public void callActivityOnCreate(Activity activity, Bundle icicle, PersistableBundle persistentState) {
         checkActivity(activity);
+        // Local change: no clone screen on another app's private display (see DisplayGuard).
+        if (top.niunaijun.blackbox.utils.DisplayGuard.isForeignPrivateDisplay(activity)) activity.finish();
         super.callActivityOnCreate(activity, icicle, persistentState);
     }
 
     @Override
     public void callActivityOnCreate(Activity activity, Bundle icicle) {
         checkActivity(activity);
+        // Local change: no clone screen on another app's private display (see DisplayGuard).
+        if (top.niunaijun.blackbox.utils.DisplayGuard.isForeignPrivateDisplay(activity)) activity.finish();
         super.callActivityOnCreate(activity, icicle);
     }
 

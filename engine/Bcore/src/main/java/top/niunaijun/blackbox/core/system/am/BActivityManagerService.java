@@ -135,11 +135,27 @@ public class BActivityManagerService extends IBActivityManagerService.Stub imple
 
     @Override
     public void setLaunchDisplay(String packageName, int userId, int displayId) {
+        if (!callerIsHost("setLaunchDisplay")) return;
         LaunchDisplays.set(packageName, userId, displayId);
+    }
+
+    /**
+     * Local change: multi-view calls are for the host app only. A clone runs app code that can reach this
+     * service; it must not move another clone's screens or type into it.
+     */
+    private static boolean callerIsHost(String what) {
+        int pid = android.os.Binder.getCallingPid();
+        boolean host = android.os.Binder.getCallingUid() == android.os.Process.myUid()
+                && BProcessManagerService.get().findProcessByPid(pid) == null;
+        if (!host) Slog.w(TAG, what + " refused from pid " + pid);
+        return host;
     }
 
     @Override
     public void dispatchInput(String packageName, int userId, int displayId, Bundle event) {
+        if (!callerIsHost("dispatchInput")) return;
+        // Only to the display the host registered for this clone (multi-view), never to any other.
+        if (displayId < 0 || LaunchDisplays.get(userId, packageName) != displayId) return;
         for (ProcessRecord record : BProcessManagerService.get().getPackageProcessAsUser(packageName, userId)) {
             try {
                 if (record.bActivityThread != null) {
