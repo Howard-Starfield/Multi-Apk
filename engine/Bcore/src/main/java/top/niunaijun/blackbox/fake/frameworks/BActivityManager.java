@@ -369,7 +369,17 @@ public class BActivityManager extends BlackManager<IBActivityManagerService> {
         }
     }
 
-    /** Multi-view (local change): input for the clone's windows on [displayId]; never blocks. */
+    /** Multi-view (local change): the display the host registered for this clone, or -1 (also if unknown). */
+    public int getLaunchDisplay(String packageName, int userId) {
+        try {
+            IBActivityManagerService service = getService();
+            return service == null ? -1 : service.getLaunchDisplay(packageName, userId);
+        } catch (RemoteException e) {
+            return -1;
+        }
+    }
+
+    /** Multi-view (local change): input for the clone's windows on [displayId]. */
     public void dispatchInput(String packageName, int userId, int displayId, android.view.InputEvent event) {
         try {
             IBActivityManagerService service = getService();

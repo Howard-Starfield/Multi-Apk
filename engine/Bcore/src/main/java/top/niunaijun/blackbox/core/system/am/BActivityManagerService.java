@@ -140,15 +140,32 @@ public class BActivityManagerService extends IBActivityManagerService.Stub imple
     }
 
     /**
-     * Local change: multi-view calls are for the host app only. A clone runs app code that can reach this
-     * service; it must not move another clone's screens or type into it.
+     * Local change: multi-view calls are for the host app only. A clone runs app code under the same uid
+     * and can reach this service, so the uid says nothing: the caller must be the host's main process.
      */
+    private static volatile int sHostPid;
+
     private static boolean callerIsHost(String what) {
         int pid = android.os.Binder.getCallingPid();
-        boolean host = android.os.Binder.getCallingUid() == android.os.Process.myUid()
-                && BProcessManagerService.get().findProcessByPid(pid) == null;
-        if (!host) Slog.w(TAG, what + " refused from pid " + pid);
-        return host;
+        if (pid > 0 && pid == sHostPid) return true;
+        int host = 0;
+        android.app.ActivityManager am = (android.app.ActivityManager) BlackBoxCore.getContext()
+                .getSystemService(android.content.Context.ACTIVITY_SERVICE);
+        java.util.List<android.app.ActivityManager.RunningAppProcessInfo> procs = am.getRunningAppProcesses();
+        if (procs != null) {
+            for (android.app.ActivityManager.RunningAppProcessInfo p : procs) {
+                if (BlackBoxCore.getHostPkg().equals(p.processName)) host = p.pid;
+            }
+        }
+        sHostPid = host;
+        if (pid > 0 && pid == host) return true;
+        Slog.w(TAG, what + " refused from pid " + pid);
+        return false;
+    }
+
+    @Override
+    public int getLaunchDisplay(String packageName, int userId) {
+        return LaunchDisplays.get(userId, packageName);
     }
 
     @Override

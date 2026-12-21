@@ -65,5 +65,8 @@ interface IBActivityManagerService {
     // Multi-view (local change): display new tasks of this clone open on; displayId < 0 clears.
     void setLaunchDisplay(String packageName, int userId, int displayId);
     // Multi-view (local change): hands an input event ("event" key) to the clone's windows on displayId.
-    oneway void dispatchInput(String packageName, int userId, int displayId, in Bundle event);
+    // Not oneway: the service must see the caller (host only); it forwards to the clone without waiting.
+    void dispatchInput(String packageName, int userId, int displayId, in Bundle event);
+    // Multi-view (local change): the display registered for this clone, or -1.
+    int getLaunchDisplay(String packageName, int userId);
 }
